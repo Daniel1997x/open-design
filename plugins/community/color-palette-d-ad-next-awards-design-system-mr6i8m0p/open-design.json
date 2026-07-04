@@ -1,0 +1,22 @@
+{
+  "$schema": "https://open-design.ai/schemas/plugin.v1.json",
+  "specVersion": "1.0.0",
+  "name": "color-palette-d-ad-next-awards-design-system-mr6i8m0p",
+  "title": "Color Palette — D&AD Next Awards Design System",
+  "version": "0.1.0",
+  "description": "A bold, high-contrast editorial poster system codified as **\"prestige punk\"**: Swiss precision colliding with DIY chaos. Strict yellow + black on paper, ultra-condensed display type at monumental scale, halftone/scanline",
+  "od": {
+    "kind": "skill",
+    "taskKind": "new-generation",
+    "context": {
+      "skills": [
+        {
+          "path": "./SKILL.md"
+        }
+      ]
+    },
+    "capabilities": [
+      "prompt:inject"
+    ]
+  }
+}
