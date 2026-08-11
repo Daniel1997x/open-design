@@ -1,0 +1,195 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-US"
+early_access: false
+inheritance: true
+
+tone_instructions: >
+  Direct and concise. No filler, no praise, no restating the diff. Every claim
+  must name a concrete line or symbol as evidence; without it, drop the point.
+  Say what breaks and on which input. Reply in German if the author writes German.
+
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  high_level_summary_instructions: "Max 50 words. What changed and what it affects at runtime. No adjectives."
+  high_level_summary_in_walkthrough: true
+  review_status: true
+  collapse_walkthrough: true
+  changed_files_summary: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  assess_linked_issues: true
+  related_issues: true
+  related_prs: true
+  suggested_reviewers: false
+  auto_apply_labels: false
+  in_progress_fortune: false
+  poem: false
+  enable_prompt_for_ai_agents: true
+  disable_cache: false
+
+  slop_detection:
+    enabled: true
+
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    base_branches:
+      - main
+      - master
+      - release
+      - develop
+
+  path_filters:
+    - "!**/*.lock"
+    - "!**/bun.lock"
+    - "!**/pnpm-lock.yaml"
+    - "!**/package-lock.json"
+    - "!**/dist/**"
+    - "!**/build/**"
+    - "!**/.next/**"
+    - "!**/coverage/**"
+    - "!**/*.min.js"
+    - "!**/*.svg"
+    - "!**/*.png"
+    - "!**/*.jpg"
+
+  path_instructions:
+    - path: "**/*"
+      instructions: >
+        - Only raise issues that change behaviour, correctness, security, data integrity, or cost.
+        - Never comment on formatting, naming taste, or style a formatter already owns.
+        - State the failing input or state explicitly: "with X = null this throws at line N".
+          A finding without a concrete failure path is not a finding — drop it.
+        - Group repeated instances of one pattern into a single comment.
+        - Cap at 5 comments unless there are more genuine blockers.
+        - If nothing blocks, say so in one line and stop.
+
+    - path: "**/*.{ts,tsx}"
+      instructions: >
+        - Flag `any`, unchecked non-null assertions (`!`), and `as` casts that hide a real union.
+        - Flag unawaited promises, missing error handling on awaited calls, and floating `.catch`.
+        - React: flag missing/incorrect hook dependency arrays, state updates in render,
+          and effects that should be derived values.
+        - Next.js: flag secrets or server-only modules reachable from a client component,
+          and `use client` on a file that does not need it.
+        - Flag `useEffect` fetching where a server component or route handler is available.
+
+    - path: "**/*.{js,jsx,mjs,cjs}"
+      instructions: >
+        - Flag missing error handling on async calls and swallowed rejections.
+        - Flag mutation of shared module-level state.
+
+    - path: "**/*.py"
+      instructions: >
+        - Flag bare `except:` and `except Exception` without re-raise or logging.
+        - Flag mutable default arguments and unclosed file/socket handles.
+        - Flag blocking I/O inside async functions.
+
+    - path: "**/{api,server,routes,handlers}/**"
+      instructions: >
+        - Every input from the request must be validated before use. Name the missing validation.
+        - Flag any query built by string concatenation with request data.
+        - Flag endpoints that return more fields than the caller needs, especially user records.
+        - Flag missing authorization checks — authentication is not authorization.
+
+    - path: "**/{prisma,migrations,drizzle}/**"
+      instructions: >
+        - Flag destructive migrations (drop column/table, type narrowing) without a stated backfill.
+        - Flag missing indexes on columns used in a where/join added by this PR.
+
+    - path: "**/*.{yml,yaml}"
+      instructions: >
+        - In GitHub workflows, flag `pull_request_target` combined with checkout of PR code.
+        - Flag unpinned third-party actions (must be a commit SHA or a pinned tag).
+        - Flag secrets exposed to steps that run untrusted code.
+
+    - path: "**/{Dockerfile,docker-compose*.yml}"
+      instructions: >
+        - Flag containers running as root, `latest` base image tags, and secrets baked into layers.
+
+    - path: "**/*.{test,spec}.{ts,tsx,js,py}"
+      instructions: >
+        - Flag tests that assert nothing, assert on mocks only, or are skipped without a reason.
+        - Flag sleeps used in place of a real wait condition.
+
+  finishing_touches:
+    docstrings:
+      enabled: false
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+
+  pre_merge_checks:
+    docstrings:
+      mode: "off"
+    title:
+      mode: warning
+    description:
+      mode: warning
+    issue_assessment:
+      mode: warning
+    custom_checks:
+      - name: "No leaked secrets"
+        mode: error
+        instructions: >
+          Fail if the diff adds an API key, token, password, private key, or connection
+          string with real credentials in it. Placeholder values in .env.example
+          (empty strings, "changeme", "xxx") pass. Report the file and line.
+      - name: "No debug leftovers"
+        mode: warning
+        instructions: >
+          Fail if the diff adds console.log, print(), debugger, `.only(` in tests, or
+          commented-out blocks of code. Report each file and line. Intentional logging
+          through a logger module passes.
+
+  tools:
+    gitleaks:
+      enabled: true
+    actionlint:
+      enabled: true
+    shellcheck:
+      enabled: true
+    yamllint:
+      enabled: true
+    markdownlint:
+      enabled: false
+    languagetool:
+      enabled: false
+    ruff:
+      enabled: true
+    biome:
+      enabled: true
+    eslint:
+      enabled: true
+    hadolint:
+      enabled: true
+    checkov:
+      enabled: true
+    ast-grep:
+      essential_rules: true
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  opt_out: false
+  learnings:
+    scope: local
+  issues:
+    scope: local
+  pull_requests:
+    scope: local
+
+code_generation:
+  docstrings:
+    language: "en-US"
+  unit_tests:
+    path_instructions:
+      - path: "**/*"
+        instructions: >
+          Match the test framework and file layout already used in the repository.
+          Assert on observable behaviour, never on internal calls.
